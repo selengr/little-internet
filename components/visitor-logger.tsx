@@ -54,7 +54,6 @@ function collectSnapshot() {
   }
 }
 
-/** Logs a short visitor snapshot once per session → data/visitors.txt */
 export function VisitorLogger() {
   useEffect(() => {
     if (typeof window === 'undefined') return
