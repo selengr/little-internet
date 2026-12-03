@@ -24,7 +24,6 @@ type SearchMode = 'name' | 'capital' | 'code' | 'all'
 
 const REGIONS = ['Africa', 'Americas', 'Asia', 'Europe', 'Oceania'] as const
 
-/** Region atmosphere — scenic Unsplash plates behind posters */
 const REGION_SCENES: Record<string, string> = {
   Africa:
     'https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?auto=format&fit=crop&w=900&q=70',
