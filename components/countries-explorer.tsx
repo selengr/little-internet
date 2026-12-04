@@ -98,7 +98,6 @@ function CountryPoster({
           : 'border-white/10 dark:border-white/10 hover:border-foreground/25',
       )}
     >
-      {/* Scenic region plate */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={scene}
