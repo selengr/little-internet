@@ -15,14 +15,20 @@ import {
 import { adjacentGameId } from '@/lib/games/adjacent-table'
 import { buildGamesPickerPath } from '@/lib/games/build-picker-url'
 import { gamePickerIndex } from '@/lib/games/picker-index'
-import { getPinnedTableIds, togglePinnedTableId } from '@/lib/games/pinned-tables'
+import { clearPinnedTableIds, getPinnedTableIds, togglePinnedTableId } from '@/lib/games/pinned-tables'
 import { getRecentTableIds, pushRecentTableId } from '@/lib/games/recent-tables'
 import { normalizeSearchQueryParam } from '@/lib/games/search-query'
 import { filterPickerGames, isGameMood } from '@/lib/games/filter-picker'
 import { gameAtPickerIndex } from '@/lib/games/find-game'
 import { shouldOpenArcadeHelp } from '@/lib/games/help-param'
 import { pickRandomGame } from '@/lib/games/random-picker'
-import { ARCADE_BEST_SCORE_KEYS, getBestScore, getLastPlayedGameId, setLastPlayedGameId } from '@/lib/game-scores'
+import {
+  ARCADE_BEST_SCORE_KEYS,
+  ARCADE_SCORE_UPDATED_EVENT,
+  getBestScore,
+  getLastPlayedGameId,
+  setLastPlayedGameId,
+} from '@/lib/game-scores'
 import { useGamesArcadeDocTitle } from '@/components/games/games-arcade-doc-title'
 import { useGamesArcadeShortcuts } from '@/components/games/games-arcade-shortcuts'
 import { GameCard } from '@/components/games/game-card'
@@ -80,6 +86,12 @@ export function GamesHub() {
 
   useEffect(() => {
     refreshPickerMeta()
+  }, [refreshPickerMeta])
+
+  useEffect(() => {
+    const onScore = () => refreshPickerMeta()
+    window.addEventListener(ARCADE_SCORE_UPDATED_EVENT, onScore)
+    return () => window.removeEventListener(ARCADE_SCORE_UPDATED_EVENT, onScore)
   }, [refreshPickerMeta])
 
   useEffect(() => {
@@ -147,6 +159,7 @@ export function GamesHub() {
     router.replace(buildGamesPickerPath({ mood: pickerMood, q: pickerSearch, pins: pinnedOnly }), {
       scroll: false,
     })
+    window.requestAnimationFrame(() => document.getElementById('games-picker-grid')?.focus())
   }, [router, refreshPickerMeta, pickerMood, pickerSearch, pinnedOnly])
 
   const filteredGames = useMemo(
@@ -244,7 +257,14 @@ export function GamesHub() {
     setPickerSearchWithUrl('')
     setMoodFilter(null)
     setPinnedOnlyWithUrl(false)
+    window.requestAnimationFrame(() => document.getElementById('games-picker-search')?.focus())
   }, [setMoodFilter, setPickerSearchWithUrl, setPinnedOnlyWithUrl])
+
+  const unpinAllTables = useCallback(() => {
+    clearPinnedTableIds()
+    setPinnedIds([])
+    if (pinnedOnly) setPinnedOnlyWithUrl(false)
+  }, [pinnedOnly, setPinnedOnlyWithUrl])
 
   const focusPickerSearch = useCallback(() => {
     document.getElementById('games-picker-search')?.focus()
@@ -309,7 +329,14 @@ export function GamesHub() {
           <p className="mx-auto mt-2.5 max-w-xs text-[14.5px] text-muted-foreground sm:max-w-sm">
             {GAME_COUNT} quick tables — each one is a round with a clean scoreboard.
           </p>
-          <GamesPickerToolbar onRandom={pickRandom} onResumeLast={resumeLast} onOpenHelp={openHelp} />
+          <GamesPickerToolbar
+            onRandom={pickRandom}
+            onResumeLast={resumeLast}
+            onOpenHelp={openHelp}
+            pickerMood={pickerMood}
+            pickerSearch={pickerSearch}
+            pinnedOnly={pinnedOnly}
+          />
           <GamesRecentStrip recentIds={recentIds} onOpen={openGame} />
           <GamesPinnedStrip
             pinnedIds={pinnedIds}
@@ -328,6 +355,7 @@ export function GamesHub() {
             pinnedCount={pinnedIds.length}
             onPinnedOnlyChange={setPinnedOnlyWithUrl}
             onSearchSubmit={openFirstFiltered}
+            onUnpinAll={unpinAllTables}
           />
         </div>
       )}
