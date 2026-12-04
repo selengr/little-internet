@@ -17,6 +17,7 @@ export function GamesPickerFilters({
   pinnedCount = 0,
   onPinnedOnlyChange,
   onSearchSubmit,
+  onUnpinAll,
 }: {
   mood: GameMood | null
   onMoodChange: (mood: GameMood | null) => void
@@ -28,6 +29,7 @@ export function GamesPickerFilters({
   pinnedCount?: number
   onPinnedOnlyChange?: (value: boolean) => void
   onSearchSubmit?: () => void
+  onUnpinAll?: () => void
 }) {
   const hasFilters = mood !== null || search.trim().length > 0 || pinnedOnly
   const moodCounts = moodTableCounts()
@@ -44,6 +46,10 @@ export function GamesPickerFilters({
         onChange={e => onSearchChange(e.target.value)}
         onKeyDown={e => {
           if (e.key === 'Enter') onSearchSubmit?.()
+          if (e.key === 'Escape' && search) {
+            e.preventDefault()
+            onSearchChange('')
+          }
         }}
         placeholder="Search tables · Enter opens first match"
         autoComplete="off"
@@ -72,16 +78,27 @@ export function GamesPickerFilters({
         })}
       </div>
       {onPinnedOnlyChange && (
-        <label className="flex cursor-pointer items-center justify-center gap-2 text-[11px] text-muted-foreground">
-          <input
-            type="checkbox"
-            checked={pinnedOnly}
-            onChange={e => onPinnedOnlyChange(e.target.checked)}
-            className="size-3.5 rounded border-border"
-          />
-          Pinned only
-          {pinnedCount > 0 ? ` (${pinnedCount})` : ''}
-        </label>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <label className="flex cursor-pointer items-center justify-center gap-2 text-[11px] text-muted-foreground">
+            <input
+              type="checkbox"
+              checked={pinnedOnly}
+              onChange={e => onPinnedOnlyChange(e.target.checked)}
+              className="size-3.5 rounded border-border"
+            />
+            Pinned only
+            {pinnedCount > 0 ? ` (${pinnedCount})` : ''}
+          </label>
+          {pinnedCount > 0 && onUnpinAll && (
+            <button
+              type="button"
+              onClick={onUnpinAll}
+              className="text-[11px] font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+            >
+              Unpin all
+            </button>
+          )}
+        </div>
       )}
       <h2 className="sr-only">Filter tables</h2>
       <div className="flex flex-wrap items-center justify-center gap-2">
