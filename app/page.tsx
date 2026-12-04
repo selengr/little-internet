@@ -157,7 +157,7 @@ export default function AgenticPage() {
 
       <section className="relative min-h-screen overflow-hidden">
         <Banner
-          banner="/images/banners/https___west.avif"
+          banner="/images/banners/fikeus-west-2.avif"
           user={'/LOGO/rk-light-logo.png'}
           home
           videoReady={videoReady}

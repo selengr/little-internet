@@ -112,7 +112,7 @@ export default function BlogPage() {
 
       <section className="relative">
         <Banner
-          banner="/images/banners/fikeus-west-2.avif"
+          banner="/images/banners/https___west.avif"
           user={BLOG_AUTHOR_IMAGE}
           blog
           title="Writing"
