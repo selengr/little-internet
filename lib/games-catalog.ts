@@ -124,3 +124,9 @@ export function gamesArcadeHomeUrl() {
   const origin = SITE_URL.replace(/\/$/, '')
   return `${origin}/games`
 }
+
+/** Share a picker that shows only pinned tables. */
+export function gamesArcadePinnedUrl() {
+  const origin = SITE_URL.replace(/\/$/, '')
+  return `${origin}/games?pins=1`
+}
