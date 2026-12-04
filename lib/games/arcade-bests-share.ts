@@ -27,6 +27,10 @@ export function collectArcadeBests(): ArcadeBestLine[] {
   return rows
 }
 
+export function hasArcadeBests(): boolean {
+  return collectArcadeBests().length > 0
+}
+
 export function formatArcadeBestsShareText(origin = SITE_URL): string {
   const lines = collectArcadeBests()
   const base = origin.replace(/\/$/, '')
