@@ -5,15 +5,23 @@ import { useCallback, useState } from 'react'
 import { Check, Link2, Sparkles } from 'lucide-react'
 import { gamesArcadeHelpUrl } from '@/lib/games-catalog'
 import { GamesBestsShareButton } from '@/components/games/games-bests-share-button'
+import { GamesCopyPickerLink } from '@/components/games/games-copy-picker-link'
+import type { GameMood } from '@/lib/games-catalog'
 
 export function GamesPickerToolbar({
   onRandom,
   onResumeLast,
   onOpenHelp,
+  pickerMood,
+  pickerSearch,
+  pinnedOnly,
 }: {
   onRandom: () => void
   onResumeLast: () => void
   onOpenHelp?: () => void
+  pickerMood: GameMood | null
+  pickerSearch: string
+  pinnedOnly: boolean
 }) {
   const [helpCopied, setHelpCopied] = useState(false)
 
@@ -60,6 +68,7 @@ export function GamesPickerToolbar({
             Help
           </button>
         )}
+        <GamesCopyPickerLink mood={pickerMood} q={pickerSearch} pins={pinnedOnly} />
         <GamesBestsShareButton />
         <button
           type="button"
