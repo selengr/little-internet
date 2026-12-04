@@ -1,7 +1,7 @@
-import { existsSync, readFileSync } from 'fs'
-import { join } from 'path'
 import { NextRequest } from 'next/server'
 import { buildAssistantDeskContext } from '@/lib/assistant-desk-context'
+import { localAssistantReply } from '@/lib/assistant-fallback'
+import { getAssistantLlmConfig } from '@/lib/assistant-llm'
 import { checkRateLimit } from '@/lib/rate-limit'
 
 export const dynamic = 'force-dynamic'
@@ -22,45 +22,15 @@ If you don’t know something about the site, say so and suggest exploring. Neve
 
 type ChatMessage = { role: 'user' | 'assistant' | 'system'; content: string }
 
-/** Fill missing InferX vars from .env.local (covers `next dev` started before the key existed). */
-function ensureInferxEnvFromLocalFile() {
-  const needed = ['INFERX_API_KEY', 'INFERX_BASE_URL', 'INFERX_MODEL'] as const
-  if (needed.every(k => process.env[k]?.trim())) return
-
-  try {
-    const path = join(process.cwd(), '.env.local')
-    if (!existsSync(path)) return
-    for (const raw of readFileSync(path, 'utf8').split(/\r?\n/)) {
-      const line = raw.trim()
-      if (!line || line.startsWith('#')) continue
-      const eq = line.indexOf('=')
-      if (eq <= 0) continue
-      const key = line.slice(0, eq).trim()
-      if (!(needed as readonly string[]).includes(key)) continue
-      if (process.env[key]?.trim()) continue
-      let val = line.slice(eq + 1).trim()
-      if (
-        (val.startsWith('"') && val.endsWith('"')) ||
-        (val.startsWith("'") && val.endsWith("'"))
-      ) {
-        val = val.slice(1, -1)
-      }
-      if (val) process.env[key] = val
-    }
-  } catch {
-    /* ignore unreadable env file */
-  }
-}
-
-function getConfig() {
-  ensureInferxEnvFromLocalFile()
-  const apiKey = process.env.INFERX_API_KEY?.trim()
-  const baseUrl = (process.env.INFERX_BASE_URL || 'https://model.inferx.net/endpoints/v1').replace(
-    /\/$/,
-    '',
-  )
-  const model = process.env.INFERX_MODEL || 'gpt-oss-20b'
-  return { apiKey, baseUrl, model }
+function streamPlainText(text: string) {
+  const encoder = new TextEncoder()
+  return new Response(encoder.encode(text), {
+    headers: {
+      'Content-Type': 'text/plain; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Assistant-Mode': 'fallback',
+    },
+  })
 }
 
 export async function POST(request: NextRequest) {
@@ -70,14 +40,6 @@ export async function POST(request: NextRequest) {
     windowMs: 60_000,
   })
   if (limited) return limited
-
-  const { apiKey, baseUrl, model } = getConfig()
-  if (!apiKey) {
-    return Response.json(
-      { error: 'Assistant is not configured yet. Add INFERX_API_KEY on the server.' },
-      { status: 503 },
-    )
-  }
 
   let body: { messages?: ChatMessage[] }
   try {
@@ -103,17 +65,23 @@ export async function POST(request: NextRequest) {
   }
 
   const lastUser = [...cleaned].reverse().find(m => m.role === 'user')?.content ?? ''
+
+  const config = getAssistantLlmConfig()
+  if (!config) {
+    return streamPlainText(localAssistantReply(lastUser))
+  }
+
   const deskContext = await buildAssistantDeskContext(lastUser).catch(() => null)
   const systemContent = deskContext ? `${SYSTEM}\n\n${deskContext}` : SYSTEM
 
-  const upstream = await fetch(`${baseUrl}/chat/completions`, {
+  const upstream = await fetch(`${config.baseUrl}/chat/completions`, {
     method: 'POST',
     headers: {
-      Authorization: `Bearer ${apiKey}`,
+      Authorization: `Bearer ${config.apiKey}`,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      model,
+      model: config.model,
       stream: true,
       messages: [{ role: 'system', content: systemContent }, ...cleaned],
     }),
@@ -123,11 +91,18 @@ export async function POST(request: NextRequest) {
   if (!upstream.ok || !upstream.body) {
     const text = await upstream.text().catch(() => '')
     const lower = text.toLowerCase()
-    const friendly =
+    const authFailed =
       upstream.status === 401 || lower.includes('invalid auth') || lower.includes('unauthorized')
-        ? 'InferX rejected the API key. In the InferX Console, use Copy on the inference key, paste it into .env.local as INFERX_API_KEY, then restart npm run dev.'
-        : text.slice(0, 240) || `InferX error ${upstream.status}`
-    return Response.json({ error: friendly }, { status: 502 })
+
+    if (authFailed) {
+      console.error('[assistant] InferX auth failed — use a fresh inference key from the InferX console')
+      return streamPlainText(localAssistantReply(lastUser))
+    }
+
+    return Response.json(
+      { error: text.slice(0, 240) || `Assistant error ${upstream.status}` },
+      { status: 502 },
+    )
   }
 
   const encoder = new TextEncoder()
