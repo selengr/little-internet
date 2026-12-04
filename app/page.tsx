@@ -580,7 +580,6 @@ export default function AgenticPage() {
           <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
             {[
               { label: "Markets", href: "#markets" },
-              { label: "Play", href: "#play" },
               { label: "Photos", href: "#photos" },
               { label: "Poetry", href: "/poetry" },
               { label: "English", href: "#english" },

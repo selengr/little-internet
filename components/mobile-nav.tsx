@@ -8,7 +8,6 @@ import { NAV_GLASS, NAV_GLASS_CLASS } from "@/lib/nav-glass"
 
 const NAV_LINKS = [
   { label: "Markets", href: "#markets" },
-  { label: "Play", href: "#play" },
   { label: "Photos", href: "#photos" },
   { label: "Poetry", href: "/poetry" },
   { label: "English", href: "#english" },

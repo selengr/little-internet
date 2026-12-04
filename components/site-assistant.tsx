@@ -130,9 +130,13 @@ export function SiteAssistant() {
   useEffect(() => {
     if (!open) return
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [open, messages.length, busy])
+
+  useEffect(() => {
+    if (!open) return
     const t = window.setTimeout(() => inputRef.current?.focus(), 180)
     return () => window.clearTimeout(t)
-  }, [open, messages, busy])
+  }, [open])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

@@ -1,6 +1,5 @@
 import { NextRequest } from 'next/server'
 import { buildAssistantDeskContext } from '@/lib/assistant-desk-context'
-import { localAssistantReply } from '@/lib/assistant-fallback'
 import { getAssistantLlmConfig } from '@/lib/assistant-llm'
 import { checkRateLimit } from '@/lib/rate-limit'
 
@@ -21,17 +20,6 @@ When CHART PILOT LIVE DATA is provided below, use it for crypto buy/sell/price q
 If you don’t know something about the site, say so and suggest exploring. Never invent API keys or private data.`
 
 type ChatMessage = { role: 'user' | 'assistant' | 'system'; content: string }
-
-function streamPlainText(text: string) {
-  const encoder = new TextEncoder()
-  return new Response(encoder.encode(text), {
-    headers: {
-      'Content-Type': 'text/plain; charset=utf-8',
-      'Cache-Control': 'no-store',
-      'X-Assistant-Mode': 'fallback',
-    },
-  })
-}
 
 export async function POST(request: NextRequest) {
   const limited = checkRateLimit(request, {
@@ -68,7 +56,10 @@ export async function POST(request: NextRequest) {
 
   const config = getAssistantLlmConfig()
   if (!config) {
-    return streamPlainText(localAssistantReply(lastUser))
+    return Response.json(
+      { error: 'Assistant is not configured yet. Add INFERX_API_KEY on the server.' },
+      { status: 503 },
+    )
   }
 
   const deskContext = await buildAssistantDeskContext(lastUser).catch(() => null)
@@ -94,15 +85,16 @@ export async function POST(request: NextRequest) {
     const authFailed =
       upstream.status === 401 || lower.includes('invalid auth') || lower.includes('unauthorized')
 
+    const friendly =
+      authFailed
+        ? 'InferX rejected the API key. In the InferX Console, copy a fresh inference key into INFERX_API_KEY (Vercel → Settings → Environment Variables for production), then redeploy.'
+        : text.slice(0, 240) || `InferX error ${upstream.status}`
+
     if (authFailed) {
-      console.error('[assistant] InferX auth failed — use a fresh inference key from the InferX console')
-      return streamPlainText(localAssistantReply(lastUser))
+      console.error('[assistant] InferX auth failed — update INFERX_API_KEY on the server')
     }
 
-    return Response.json(
-      { error: text.slice(0, 240) || `Assistant error ${upstream.status}` },
-      { status: 502 },
-    )
+    return Response.json({ error: friendly }, { status: 502 })
   }
 
   const encoder = new TextEncoder()
