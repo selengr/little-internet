@@ -1,6 +1,7 @@
 'use client'
 
 import { Pin } from 'lucide-react'
+import { GamesCopyPinnedLink } from '@/components/games/games-copy-pinned-link'
 import { GAMES, type GameId } from '@/lib/games-catalog'
 
 export function GamesPinnedStrip({
@@ -39,6 +40,7 @@ export function GamesPinnedStrip({
           </button>
         )
       })}
+      <GamesCopyPinnedLink />
       {pinsOnly && onClearPinsView && (
         <button
           type="button"
