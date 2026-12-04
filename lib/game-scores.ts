@@ -10,6 +10,8 @@ import { isGameId, type GameId } from '@/lib/games-catalog'
 /** localStorage prefix for arcade personal bests (see arcade-bests-share). */
 const PREFIX = 'li-games-best:'
 
+export const ARCADE_SCORE_UPDATED_EVENT = 'li-arcade-score-updated'
+
 /** Last opened arcade table on /games — used by Surprise me / Last table. */
 export const GAMES_LAST_MODE_KEY = 'li-games-last-mode'
 
@@ -60,6 +62,9 @@ export function saveBestScore(key: string, value: number, higherIsBetter: boolea
   const best = current === null ? value : higherIsBetter ? Math.max(current, value) : Math.min(current, value)
   try {
     window.localStorage.setItem(PREFIX + key, String(best))
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent(ARCADE_SCORE_UPDATED_EVENT))
+    }
   } catch {
     // Same as above — a failed write just means the best isn't remembered.
   }
