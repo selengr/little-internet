@@ -37,6 +37,8 @@ export const metadata = {
     'free online games',
     'keyboard shortcuts',
     'share score',
+    'pin favorites',
+    'arcade picker',
   ],
   alternates: { canonical: '/games' },
   openGraph: {
