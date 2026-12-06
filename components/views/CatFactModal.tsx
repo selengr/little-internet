@@ -30,7 +30,7 @@ export default function CatFactModal({ isOpen, onClose }: CatFactModalProps) {
   const fetchFact = useCallback(async () => {
     setLoading(true)
     try {
-      const res = await fetch('https://catfact.ninja/fact')
+      const res = await fetch('/api/cat-facts')
       const data: CatFact = await res.json()
       setFact(data)
       setFactCount(prev => prev + 1)

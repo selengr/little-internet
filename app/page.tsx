@@ -157,7 +157,7 @@ export default function AgenticPage() {
 
       <section className="relative min-h-screen overflow-hidden">
         <Banner
-          banner="/images/banners/fikeus-west-2.avif"
+          banner="/images/banners/https___west.avif"
           user={'/LOGO/rk-light-logo.png'}
           home
           videoReady={videoReady}
@@ -581,7 +581,6 @@ export default function AgenticPage() {
             {[
               { label: "Markets", href: "#markets" },
               { label: "Photos", href: "#photos" },
-              { label: "Poetry", href: "/poetry" },
               { label: "English", href: "#english" },
               { label: "Tools", href: "#tools" },
               { label: "World", href: "#countries" },

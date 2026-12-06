@@ -1,4 +1,5 @@
 import { createApi } from 'unsplash-js'
+import { proxyImageUrl } from '@/lib/image-proxy'
 import type { AssetBasic, AssetFull, CollectionBasic, TopicBasic } from 'unsplash-js'
 import type {
   UnsplashCollectionView,
@@ -60,7 +61,9 @@ function mapUser(user: AssetBasic['user']): UnsplashUserView {
     name: user.name,
     bio: user.bio ?? null,
     location: user.location ?? null,
-    avatar: user.profile_image?.medium ?? user.profile_image?.small ?? '',
+    avatar: proxyImageUrl(
+      user.profile_image?.medium ?? user.profile_image?.small ?? '',
+    ),
     profileUrl: user.links?.html ?? `https://unsplash.com/@${user.username}`,
     totalCollections: user.total_collections,
   }
@@ -86,10 +89,10 @@ export function mapPhoto(photo: AssetBasic | AssetFull): UnsplashPhotoView {
     createdAt: photo.created_at,
     likes,
     urls: {
-      thumb: photo.urls.thumb,
-      small: photo.urls.small,
-      regular: photo.urls.regular,
-      full: photo.urls.full,
+      thumb: proxyImageUrl(photo.urls.thumb),
+      small: proxyImageUrl(photo.urls.small),
+      regular: proxyImageUrl(photo.urls.regular),
+      full: proxyImageUrl(photo.urls.full),
     },
     photographer,
     links: {
@@ -107,10 +110,12 @@ export function mapCollection(collection: CollectionBasic): UnsplashCollectionVi
     title: collection.title,
     description: collection.description ?? null,
     totalPhotos: collection.total_photos,
-    coverUrl:
-      collection.cover_photo?.urls?.regular ??
-      collection.cover_photo?.urls?.small ??
-      null,
+    coverUrl: (() => {
+      const raw =
+        collection.cover_photo?.urls?.regular ??
+        collection.cover_photo?.urls?.small
+      return raw ? proxyImageUrl(raw) : null
+    })(),
     coverColor: collection.cover_photo?.color ?? null,
   }
 }

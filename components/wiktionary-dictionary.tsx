@@ -15,6 +15,7 @@ import {
 import type { WiktionaryEntry, Pronunciation, WiktionaryTranslation } from '@/types/wiktionary'
 import { PronunciationStudioSuggest } from '@/components/pronunciation-studio-suggest'
 import { cn } from '@/lib/utils'
+import { proxyImageUrl } from '@/lib/image-proxy'
 
 const QUICK_WORDS = ['hello', 'love', 'water', 'friend', 'peace', 'world']
 
@@ -58,7 +59,7 @@ function flagEmojiFromCc(cc: string): string {
 function langBadge(language: string, code?: string) {
   const cc = countryCode(language, code)
   return {
-    flag: cc ? `https://flagcdn.com/w160/${cc}.png` : null,
+    flag: cc ? proxyImageUrl(`https://flagcdn.com/w160/${cc}.png`) : null,
     emoji: cc ? flagEmojiFromCc(cc) : '🌐',
     short: (code ?? cc ?? language.slice(0, 2)).toUpperCase().slice(0, 3),
   }

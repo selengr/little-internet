@@ -19,24 +19,31 @@ import {
 } from 'lucide-react'
 import type { Country, CountriesResponse } from '@/types/restcountries'
 import { cn } from '@/lib/utils'
+import { proxyImageUrl } from '@/lib/image-proxy'
 
 type SearchMode = 'name' | 'capital' | 'code' | 'all'
 
 const REGIONS = ['Africa', 'Americas', 'Asia', 'Europe', 'Oceania'] as const
 
 const REGION_SCENES: Record<string, string> = {
-  Africa:
+  Africa: proxyImageUrl(
     'https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?auto=format&fit=crop&w=900&q=70',
-  Americas:
+  ),
+  Americas: proxyImageUrl(
     'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=900&q=70',
-  Asia:
+  ),
+  Asia: proxyImageUrl(
     'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=900&q=70',
-  Europe:
+  ),
+  Europe: proxyImageUrl(
     'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=900&q=70',
-  Oceania:
+  ),
+  Oceania: proxyImageUrl(
     'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=900&q=70',
-  Other:
+  ),
+  Other: proxyImageUrl(
     'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=900&q=70',
+  ),
 }
 
 const PAGE_SIZE = 18

@@ -7,6 +7,7 @@ import { PixelIcon } from '@/components/pixel-icon'
 import { RevealText } from '@/components/reveal-text'
 import type { Country } from '@/types/restcountries'
 import { cn } from '@/lib/utils'
+import { proxyImageUrl } from '@/lib/image-proxy'
 
 type Featured = {
   code: string
@@ -92,7 +93,9 @@ function CountryPanel({
         className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
         onError={(e) => {
           e.currentTarget.onerror = null
-          e.currentTarget.src = `https://flagcdn.com/w1280/${featured.code.toLowerCase()}.png`
+          e.currentTarget.src = proxyImageUrl(
+            `https://flagcdn.com/w1280/${featured.code.toLowerCase()}.png`,
+          )
         }}
       />
 

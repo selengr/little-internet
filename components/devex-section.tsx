@@ -172,7 +172,7 @@ export function DevExSection() {
   const fetchCat = useCallback(async () => {
     setCatLoading(true)
     try {
-      const res = await fetch("https://catfact.ninja/fact", { cache: "no-store" })
+      const res = await fetch('/api/cat-facts', { cache: 'no-store' })
       if (!res.ok) throw new Error("cat failed")
       const data = await res.json()
       setCatFact(data.fact ?? "")

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { proxyImageUrl } from '@/lib/image-proxy'
 import type { GoldBar, GoldCarat, GoldHorizon, GoldSpot } from '@/lib/goldprice'
 
 type GoldPayload = {
@@ -25,9 +26,15 @@ type VoxRow = {
 const REFRESH_MS = 45_000
 
 const IMAGES = {
-  band: 'https://images.unsplash.com/photo-1642543492481-44e81e3914a7?auto=format&fit=crop&w=2000&q=85',
-  molten: 'https://images.unsplash.com/photo-1580519542036-c47de6196ba5?auto=format&fit=crop&w=1600&q=85',
-  crypto: 'https://images.unsplash.com/photo-1622630998477-20aa696ecb05?auto=format&fit=crop&w=1600&q=85',
+  band: proxyImageUrl(
+    'https://images.unsplash.com/photo-1642543492481-44e81e3914a7?auto=format&fit=crop&w=2000&q=85',
+  ),
+  molten: proxyImageUrl(
+    'https://images.unsplash.com/photo-1580519542036-c47de6196ba5?auto=format&fit=crop&w=1600&q=85',
+  ),
+  crypto: proxyImageUrl(
+    'https://images.unsplash.com/photo-1622630998477-20aa696ecb05?auto=format&fit=crop&w=1600&q=85',
+  ),
 } as const
 
 const KARAT_ROWS: { k: string; hint: string; plain: string }[] = [
