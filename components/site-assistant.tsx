@@ -179,14 +179,10 @@ export function SiteAssistant() {
 
       if (!res.ok) {
         const err = await res.json().catch(() => ({}))
-        let message =
+        const message =
           typeof err?.error === 'string'
             ? err.error
             : 'Couldn’t reach the guide right now.'
-        if (/inferx rejected|inference key/i.test(message)) {
-          message =
-            'راهنمای هوشمند الان وصل نیست (کلید سرور). صاحب سایت باید INFERX_API_KEY را در Vercel به‌روز کند.'
-        }
         setAssistantContent(message)
         return
       }
