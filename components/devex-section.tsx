@@ -36,7 +36,7 @@ const STEPS = [
     num: "01",
     title: "Cat Facts",
     desc: "Curious truths about cats",
-    label: "catfact.ninja",
+    label: "/api/cat-facts",
     moreHref: "/cat-facts",
     moreLabel: "More cat facts",
     spinLabel: "Jolt the oracle",
