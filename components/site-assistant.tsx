@@ -344,6 +344,8 @@ export function SiteAssistant() {
             value={input}
             onChange={e => setInput(e.target.value)}
             placeholder={panelHasPersian ? 'بپرس…' : 'Ask…'}
+            enterKeyHint="send"
+            autoComplete="off"
             disabled={busy}
             dir={hasPersian(input) ? 'rtl' : 'auto'}
             lang={hasPersian(input) ? 'fa' : undefined}
