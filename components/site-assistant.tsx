@@ -37,7 +37,7 @@ const ASSISTANT_FONT =
   'var(--font-sans), Geist, var(--font-vazirmatn), "Vazirmatn", Tahoma, system-ui, sans-serif'
 
 const SITE_PATH_RE =
-  /(?<![A-Za-z0-9/])(\/(?:games-v2|games|books|crypto|gold|forex|charts|desk|jokes|poetry|animal-facts|cat-facts|dog-facts|cat|location|dictionary|photos|blog|lyrics|music|countries|convert|qr|studio|art|wiktionary|notion|auth|account)(?:\/[\w\-./]*)?)/g
+  /(?<![A-Za-z0-9/])(\/(?:games-v2|games|books|crypto|gold|forex|charts|desk|jokes|poetry|animal-facts|cat-facts|dog-facts|cat|location|dictionary|photos|blog|lyrics|music|countries|convert|qr|studio|files|art|wiktionary|notion|auth|account)(?:\/[\w\-./]*)?)/g
 
 function linkifySitePaths(text: string): ReactNode[] {
   const nodes: ReactNode[] = []
@@ -126,6 +126,7 @@ export function SiteAssistant() {
   const [messages, setMessages] = useState<Msg[]>([])
   const bottomRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const abortRef = useRef<AbortController | null>(null)
 
   useEffect(() => {
     if (!open) return
@@ -168,6 +169,11 @@ export function SiteAssistant() {
       })
     }
 
+    abortRef.current?.abort()
+    const controller = new AbortController()
+    abortRef.current = controller
+    const requestTimeout = window.setTimeout(() => controller.abort(), 90_000)
+
     try {
       const res = await fetch('/api/assistant', {
         method: 'POST',
@@ -175,14 +181,18 @@ export function SiteAssistant() {
         body: JSON.stringify({
           messages: historyForApi.map(m => ({ role: m.role, content: m.content })),
         }),
+        signal: controller.signal,
       })
 
       if (!res.ok) {
-        const err = await res.json().catch(() => ({}))
-        const message =
-          typeof err?.error === 'string'
-            ? err.error
-            : 'Couldn’t reach the guide right now.'
+        const raw = await res.text().catch(() => '')
+        let message = 'Couldn’t reach the guide right now.'
+        try {
+          const err = JSON.parse(raw) as { error?: string }
+          if (typeof err?.error === 'string' && err.error.trim()) message = err.error
+        } catch {
+          if (raw.trim()) message = raw.trim().slice(0, 400)
+        }
         setAssistantContent(message)
         return
       }
@@ -206,9 +216,14 @@ export function SiteAssistant() {
           return copy
         })
       }
-    } catch {
-      setAssistantContent('Network hiccup. Try once more.')
+    } catch (err) {
+      const aborted = err instanceof DOMException && err.name === 'AbortError'
+      setAssistantContent(
+        aborted ? 'That took too long. Try a shorter question.' : 'Network hiccup. Try once more.',
+      )
     } finally {
+      window.clearTimeout(requestTimeout)
+      if (abortRef.current === controller) abortRef.current = null
       setBusy(false)
     }
   }
