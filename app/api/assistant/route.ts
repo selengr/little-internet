@@ -77,6 +77,7 @@ export async function POST(request: NextRequest) {
       messages: [{ role: 'system', content: systemContent }, ...cleaned],
     }),
     cache: 'no-store',
+    signal: AbortSignal.timeout(120_000),
   })
 
   if (!upstream.ok || !upstream.body) {
@@ -87,7 +88,7 @@ export async function POST(request: NextRequest) {
 
     const friendly =
       authFailed
-        ? 'InferX rejected the API key. In the InferX Console, copy a fresh inference key into INFERX_API_KEY (Vercel → Settings → Environment Variables for production), then redeploy.'
+        ? 'Guide is offline — the server API key was rejected. Update INFERX_API_KEY on the host, then redeploy.'
         : text.slice(0, 240) || `InferX error ${upstream.status}`
 
     if (authFailed) {
