@@ -60,9 +60,7 @@ export function VisitorLogger() {
     if (window.self !== window.top) return
     try {
       if (sessionStorage.getItem(SESSION_KEY) === '1') return
-    } catch {
-      /* still try once */
-    }
+    } catch {}
 
     const client = collectSnapshot()
     fetch('/api/visitor-log', {
@@ -75,9 +73,7 @@ export function VisitorLogger() {
         if (!res.ok) return
         try {
           sessionStorage.setItem(SESSION_KEY, '1')
-        } catch {
-          /* ignore */
-        }
+        } catch {}
       })
       .catch(() => {})
   }, [])
