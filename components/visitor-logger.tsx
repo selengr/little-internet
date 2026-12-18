@@ -60,22 +60,30 @@ export function VisitorLogger() {
     if (window.self !== window.top) return
     try {
       if (sessionStorage.getItem(SESSION_KEY) === '1') return
-    } catch {}
+    } catch {
+      /* still try once */
+    }
 
     const client = collectSnapshot()
+    const controller = new AbortController()
     fetch('/api/visitor-log', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ client }),
       keepalive: true,
+      signal: controller.signal,
     })
       .then(res => {
         if (!res.ok) return
         try {
           sessionStorage.setItem(SESSION_KEY, '1')
-        } catch {}
+        } catch {
+          /* ignore */
+        }
       })
       .catch(() => {})
+
+    return () => controller.abort()
   }, [])
 
   return null
