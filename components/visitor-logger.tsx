@@ -81,7 +81,9 @@ export function VisitorLogger() {
           /* ignore */
         }
       })
-      .catch(() => {})
+      .catch(err => {
+        if (err instanceof DOMException && err.name === 'AbortError') return
+      })
 
     return () => controller.abort()
   }, [])
