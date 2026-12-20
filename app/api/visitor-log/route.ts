@@ -48,12 +48,17 @@ export async function POST(req: NextRequest) {
     const referer = req.headers.get('referer')
     if (referer) {
       try {
-        snap.path = new URL(referer).pathname
-      } catch {}
+        snap.path = new URL(referer).pathname.slice(0, 300)
+      } catch {
+        /* ignore bad referer URL */
+      }
     }
   }
+  if (!snap.path) snap.path = '/'
+
   if (!snap.referrer) {
-    snap.referrer = req.headers.get('referer')
+    const referer = req.headers.get('referer')
+    snap.referrer = referer ? referer.slice(0, 300) : null
   }
 
   const server = {
