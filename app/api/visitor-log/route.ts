@@ -9,6 +9,8 @@ import { checkRateLimit } from '@/lib/rate-limit'
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 
+const NO_STORE = { 'Cache-Control': 'no-store' }
+
 function pickIp(req: NextRequest): string | null {
   const forwarded = req.headers.get('x-forwarded-for')
   if (forwarded) return forwarded.split(',')[0]?.trim() || null
@@ -70,12 +72,12 @@ export async function POST(req: NextRequest) {
 
   try {
     const file = await appendVisitorEntry(formatVisitorEntry(server, snap))
-    return NextResponse.json({ ok: true, file })
+    return NextResponse.json({ ok: true, file }, { headers: NO_STORE })
   } catch (err) {
     console.error('[visitor-log]', err)
     return NextResponse.json(
       { ok: false, error: 'Could not write visitor log' },
-      { status: 500 },
+      { status: 500, headers: NO_STORE },
     )
   }
 }
