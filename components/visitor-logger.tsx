@@ -49,8 +49,8 @@ function collectSnapshot() {
     screen: `${width}×${height}`,
     language: navigator.language || null,
     timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || null,
-    path: window.location.pathname + window.location.search,
-    referrer: document.referrer || null,
+    path: (window.location.pathname + window.location.search).slice(0, 300),
+    referrer: document.referrer ? document.referrer.slice(0, 300) : null,
   }
 }
 
@@ -58,6 +58,8 @@ export function VisitorLogger() {
   useEffect(() => {
     if (typeof window === 'undefined') return
     if (window.self !== window.top) return
+    if (navigator.webdriver) return
+    if ((document as Document & { prerendering?: boolean }).prerendering) return
     try {
       if (sessionStorage.getItem(SESSION_KEY) === '1') return
     } catch {
