@@ -66,28 +66,42 @@ export function VisitorLogger() {
       /* still try once */
     }
 
-    const client = collectSnapshot()
-    const controller = new AbortController()
-    fetch('/api/visitor-log', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ client }),
-      keepalive: true,
-      signal: controller.signal,
-    })
-      .then(res => {
-        if (!res.ok) return
-        try {
-          sessionStorage.setItem(SESSION_KEY, '1')
-        } catch {
-          /* ignore */
-        }
-      })
-      .catch(err => {
-        if (err instanceof DOMException && err.name === 'AbortError') return
-      })
+    let controller: AbortController | null = null
 
-    return () => controller.abort()
+    const send = () => {
+      const client = collectSnapshot()
+      controller = new AbortController()
+      fetch('/api/visitor-log', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ client }),
+        keepalive: true,
+        signal: controller.signal,
+      })
+        .then(res => {
+          if (!res.ok) return
+          try {
+            sessionStorage.setItem(SESSION_KEY, '1')
+          } catch {
+            /* ignore */
+          }
+        })
+        .catch(err => {
+          if (err instanceof DOMException && err.name === 'AbortError') return
+        })
+    }
+
+    let idleId: number | undefined
+    if ('requestIdleCallback' in window) {
+      idleId = window.requestIdleCallback(send, { timeout: 5000 })
+    } else {
+      send()
+    }
+
+    return () => {
+      if (idleId !== undefined) window.cancelIdleCallback(idleId)
+      controller?.abort()
+    }
   }, [])
 
   return null
