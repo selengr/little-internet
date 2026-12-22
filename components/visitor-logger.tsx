@@ -58,6 +58,7 @@ export function VisitorLogger() {
   useEffect(() => {
     if (typeof window === 'undefined') return
     if (window.self !== window.top) return
+    if (window.location.pathname.startsWith('/_next')) return
     if (navigator.webdriver) return
     if ((document as Document & { prerendering?: boolean }).prerendering) return
     try {
