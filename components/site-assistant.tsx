@@ -193,7 +193,7 @@ export function SiteAssistant() {
         } catch {
           if (raw.trim()) message = raw.trim().slice(0, 400)
         }
-        setAssistantContent(message)
+        setAssistantContent(message.slice(0, 400))
         return
       }
 
