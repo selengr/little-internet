@@ -34,6 +34,13 @@ function pickSnapshot(raw: unknown): VisitorSnapshot {
   }
 }
 
+export async function GET() {
+  return NextResponse.json(
+    { error: 'Method not allowed' },
+    { status: 405, headers: NO_STORE },
+  )
+}
+
 export async function POST(req: NextRequest) {
   const limited = checkRateLimit(req, { key: 'visitor-log', limit: 30, windowMs: 60_000 })
   if (limited) return limited
